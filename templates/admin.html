@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <div class="container" style="max-width: 900px;">
+        <!-- Header -->
+        <div class="space-between">
+            <div>
+                <h1>📊 Admin Dashboard</h1>
+                <p class="subtitle">View all visitor check-in logs</p>
+            </div>
+            <a href="/" class="btn-secondary" style="padding: 10px 20px; font-size: 14px;">← Back to Check-In</a>
+        </div>
+
+        <!-- Visitor Count -->
+        <div class="visitor-count">
+            Total Visitors: <strong>{{ visitors|length }}</strong>
+        </div>
+
+        <!-- Table -->
+        {% if visitors %}
+        <div class="admin-table-wrapper">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Name</th>
+                        <th>Phone</th>
+                        <th>Visiting</th>
+                        <th>Reason</th>
+                        <th>Check-In Time</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for visitor in visitors|reverse %}
+                    <tr>
+                        <td><strong>{{ visitor.id }}</strong></td>
+                        <td>{{ visitor.full_name }}</td>
+                        <td>{{ visitor.phone_number }}</td>
+                        <td>{{ visitor.person_to_visit }}</td>
+                        <td>{{ visitor.reason_for_visit[:30] }}{% if visitor.reason_for_visit|length > 30 %}...{% endif %}</td>
+                        <td>{{ visitor.check_in_time }}</td>
+                        <td>
+                            <span class="status-badge status-checked-in">✓ Checked In</span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <!-- Empty State -->
+        <div class="empty-state">
+            <span class="emoji">📭</span>
+            <h3>No visitors yet</h3>
+            <p style="color: #6b7a8a; margin-top: 6px;">
+                Check-ins will appear here once visitors use the system.
+            </p>
+            <a href="/" class="btn-secondary" style="margin-top: 15px; display: inline-block;">
+                Go to Check-In
+            </a>
+        </div>
+        {% endif %}
+
+        <!-- Export / Actions -->
+        <div style="margin-top: 20px; display: flex; gap: 12px; flex-wrap: wrap;">
+            <button onclick="window.print()" class="btn-secondary" style="padding: 10px 25px; background: #6b7a8a;">
+                🖨️ Print Report
+            </button>
+            <button onclick="location.reload()" class="btn-secondary" style="padding: 10px 25px; background: #4A90D9;">
+                🔄 Refresh
+            </button>
+        </div>
+
+        <!-- Footer -->
+        <p style="text-align: center; margin-top: 25px; color: #aab; font-size: 13px; border-top: 1px solid #edf2f7; padding-top: 15px;">
+            Smart Digital Visitor Check-In System v1.0
+        </p>
+    </div>
+</body>
+</html>

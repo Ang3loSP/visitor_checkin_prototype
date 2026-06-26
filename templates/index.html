@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visitor Check-In System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <div class="container fade-in">
+        <!-- Header -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+            <h1>📋 Visitor Check-In</h1>
+            <a href="/admin" style="font-size: 13px; color: #4A90D9; text-decoration: none; font-weight: 600;">📊 Admin</a>
+        </div>
+        <p class="subtitle">Please fill in your details below to check in</p>
+
+        <!-- Error Messages -->
+        {% if errors %}
+        <div class="error-messages">
+            <ul>
+                {% for error in errors %}
+                <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        <!-- Form -->
+        <form method="POST" action="/checkin" autocomplete="off">
+            <!-- Full Name -->
+            <div class="form-group">
+                <label for="full_name">Full Name <span class="required">*</span></label>
+                <input 
+                    type="text" 
+                    id="full_name" 
+                    name="full_name" 
+                    placeholder="e.g., John Doe"
+                    value="{{ form_data.full_name if form_data else '' }}"
+                    required
+                >
+            </div>
+
+            <!-- Phone Number -->
+            <div class="form-group">
+                <label for="phone_number">Phone Number <span class="required">*</span></label>
+                <input 
+                    type="tel" 
+                    id="phone_number" 
+                    name="phone_number" 
+                    placeholder="e.g., +27 82 123 4567"
+                    value="{{ form_data.phone_number if form_data else '' }}"
+                    required
+                >
+                <small style="color: #6b7a8a; font-size: 12px; display: block; margin-top: 4px;">
+                    Enter 10-15 digits (with or without country code)
+                </small>
+            </div>
+
+            <!-- Person to Visit -->
+            <div class="form-group">
+                <label for="person_to_visit">Person to Visit <span class="required">*</span></label>
+                <select id="person_to_visit" name="person_to_visit" required>
+                    <option value="" disabled {% if not form_data or not form_data.person_to_visit %}selected{% endif %}>
+                        — Select a person —
+                    </option>
+                    <option value="John Smith" {% if form_data and form_data.person_to_visit == 'John Smith' %}selected{% endif %}>
+                        John Smith
+                    </option>
+                    <option value="Sarah Johnson" {% if form_data and form_data.person_to_visit == 'Sarah Johnson' %}selected{% endif %}>
+                        Sarah Johnson
+                    </option>
+                    <option value="Mike Brown" {% if form_data and form_data.person_to_visit == 'Mike Brown' %}selected{% endif %}>
+                        Mike Brown
+                    </option>
+                    <option value="Emma Wilson" {% if form_data and form_data.person_to_visit == 'Emma Wilson' %}selected{% endif %}>
+                        Emma Wilson
+                    </option>
+                    <option value="Other" {% if form_data and form_data.person_to_visit == 'Other' %}selected{% endif %}>
+                        Other (please specify)
+                    </option>
+                </select>
+            </div>
+
+            <!-- Reason for Visit -->
+            <div class="form-group">
+                <label for="reason_for_visit">Reason for Visit <span class="required">*</span></label>
+                <textarea 
+                    id="reason_for_visit" 
+                    name="reason_for_visit" 
+                    placeholder="Briefly describe the purpose of your visit..."
+                    required
+                >{{ form_data.reason_for_visit if form_data else '' }}</textarea>
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" class="btn">✅ Check In</button>
+        </form>
+
+        <!-- Footer -->
+        <p style="text-align: center; margin-top: 20px; color: #aab; font-size: 13px;">
+            Secure • Fast • Digital
+        </p>
+    </div>
+</body>
+</html>

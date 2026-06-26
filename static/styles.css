@@ -1,0 +1,446 @@
+/* ========================================
+   GLOBAL STYLES
+   ======================================== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: linear-gradient(135deg, #e8f0fe 0%, #f5f7fa 100%);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    color: #333;
+}
+
+/* ========================================
+   CONTAINER
+   ======================================== */
+.container {
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+    max-width: 600px;
+    width: 100%;
+    padding: 40px 35px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.container::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background: linear-gradient(90deg, #4A90D9, #357ABD, #2C6AA0);
+}
+
+/* ========================================
+   HEADINGS
+   ======================================== */
+h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: #1a2a3a;
+    margin-bottom: 6px;
+    letter-spacing: -0.5px;
+}
+
+h2 {
+    font-size: 22px;
+    font-weight: 600;
+    color: #1a2a3a;
+    margin-bottom: 20px;
+    letter-spacing: -0.3px;
+}
+
+h3 {
+    font-size: 16px;
+    font-weight: 600;
+    color: #4A6A8A;
+    margin-top: 20px;
+    margin-bottom: 8px;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+    font-size: 12px;
+}
+
+.subtitle {
+    color: #6b7a8a;
+    font-size: 15px;
+    margin-bottom: 25px;
+    line-height: 1.5;
+}
+
+/* ========================================
+   FORM ELEMENTS
+   ======================================== */
+.form-group {
+    margin-bottom: 18px;
+}
+
+label {
+    display: block;
+    font-weight: 600;
+    font-size: 14px;
+    color: #2c3e50;
+    margin-bottom: 5px;
+}
+
+label .required {
+    color: #e74c3c;
+    margin-left: 2px;
+}
+
+input, textarea, select {
+    width: 100%;
+    padding: 12px 15px;
+    border: 2px solid #e0e5ec;
+    border-radius: 10px;
+    font-size: 15px;
+    font-family: inherit;
+    transition: all 0.3s ease;
+    background: #f8faff;
+    color: #333;
+}
+
+input:focus, textarea:focus, select:focus {
+    outline: none;
+    border-color: #4A90D9;
+    background: white;
+    box-shadow: 0 0 0 4px rgba(74, 144, 217, 0.15);
+}
+
+textarea {
+    resize: vertical;
+    min-height: 80px;
+}
+
+input.error, textarea.error, select.error {
+    border-color: #e74c3c;
+    background: #fff5f5;
+}
+
+/* ========================================
+   ERROR MESSAGES
+   ======================================== */
+.error-messages {
+    background: #fff5f5;
+    border: 2px solid #fcc;
+    border-radius: 10px;
+    padding: 15px 20px;
+    margin-bottom: 20px;
+}
+
+.error-messages ul {
+    list-style: none;
+    padding: 0;
+}
+
+.error-messages li {
+    color: #c0392b;
+    font-size: 14px;
+    padding: 4px 0;
+}
+
+.error-messages li::before {
+    content: '✕ ';
+    font-weight: 700;
+}
+
+.field-error {
+    color: #e74c3c;
+    font-size: 12px;
+    margin-top: 4px;
+    display: block;
+}
+
+/* ========================================
+   BUTTONS
+   ======================================== */
+.btn {
+    width: 100%;
+    padding: 14px 20px;
+    background: linear-gradient(135deg, #4A90D9, #357ABD);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    letter-spacing: 0.5px;
+    margin-top: 8px;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(74, 144, 217, 0.35);
+}
+
+.btn:active {
+    transform: translateY(0);
+    box-shadow: 0 4px 15px rgba(74, 144, 217, 0.25);
+}
+
+.btn-secondary {
+    background: linear-gradient(135deg, #6c7a8a, #4a5a6a);
+    width: auto;
+    padding: 12px 30px;
+    display: inline-block;
+    text-decoration: none;
+    color: white;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 15px;
+    transition: all 0.3s ease;
+}
+
+.btn-secondary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(74, 90, 106, 0.35);
+    color: white;
+}
+
+.btn-success {
+    background: linear-gradient(135deg, #27ae60, #1e8449);
+}
+
+.btn-success:hover {
+    box-shadow: 0 8px 25px rgba(39, 174, 96, 0.35);
+}
+
+.btn-admin {
+    background: linear-gradient(135deg, #8e44ad, #6c3483);
+}
+
+.btn-admin:hover {
+    box-shadow: 0 8px 25px rgba(142, 68, 173, 0.35);
+}
+
+/* ========================================
+   BUTTON GROUP
+   ======================================== */
+.button-group {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-top: 15px;
+}
+
+.button-group .btn-secondary {
+    flex: 1;
+    text-align: center;
+    min-width: 120px;
+}
+
+/* ========================================
+   SUCCESS PAGE
+   ======================================== */
+.success-icon {
+    text-align: center;
+    font-size: 64px;
+    margin-bottom: 10px;
+    animation: bounce 1s ease;
+}
+
+@keyframes bounce {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.2); }
+}
+
+.success-details {
+    background: #f0f8ff;
+    border-radius: 12px;
+    padding: 20px 25px;
+    margin: 20px 0;
+    border-left: 4px solid #4A90D9;
+}
+
+.success-details p {
+    padding: 6px 0;
+    font-size: 15px;
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px solid #e8eeff;
+}
+
+.success-details p:last-child {
+    border-bottom: none;
+}
+
+.success-details strong {
+    color: #2c3e50;
+}
+
+.success-details span {
+    color: #4A6A8A;
+    font-weight: 500;
+}
+
+/* ========================================
+   ADMIN TABLE
+   ======================================== */
+.admin-table-wrapper {
+    overflow-x: auto;
+    margin: 15px 0 20px;
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.admin-table thead {
+    background: linear-gradient(135deg, #1a2a3a, #2c3e50);
+    color: white;
+}
+
+.admin-table th {
+    padding: 14px 12px;
+    text-align: left;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    font-size: 12px;
+    text-transform: uppercase;
+}
+
+.admin-table td {
+    padding: 12px;
+    border-bottom: 1px solid #edf2f7;
+    vertical-align: middle;
+}
+
+.admin-table tbody tr:hover {
+    background: #f8faff;
+}
+
+.admin-table tbody tr:nth-child(even) {
+    background: #fafbfc;
+}
+
+.admin-table tbody tr:nth-child(even):hover {
+    background: #f0f5ff;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.status-checked-in {
+    background: #e8f5e9;
+    color: #2e7d32;
+}
+
+.status-checked-out {
+    background: #fce4ec;
+    color: #c62828;
+}
+
+.visitor-count {
+    text-align: center;
+    color: #6b7a8a;
+    font-size: 14px;
+    margin: 10px 0;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: #6b7a8a;
+}
+
+.empty-state .emoji {
+    font-size: 48px;
+    display: block;
+    margin-bottom: 10px;
+}
+
+/* ========================================
+   RESPONSIVE
+   ======================================== */
+@media (max-width: 640px) {
+    .container {
+        padding: 25px 18px;
+        border-radius: 12px;
+    }
+
+    h1 {
+        font-size: 22px;
+    }
+
+    .button-group {
+        flex-direction: column;
+    }
+
+    .button-group .btn-secondary {
+        width: 100%;
+    }
+
+    .admin-table th,
+    .admin-table td {
+        padding: 8px 6px;
+        font-size: 12px;
+    }
+
+    .success-details p {
+        flex-direction: column;
+        gap: 2px;
+    }
+}
+
+/* ========================================
+   UTILITIES
+   ======================================== */
+.text-center {
+    text-align: center;
+}
+
+.mt-10 {
+    margin-top: 10px;
+}
+
+.mt-20 {
+    margin-top: 20px;
+}
+
+.mb-20 {
+    margin-bottom: 20px;
+}
+
+.space-between {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* ========================================
+   ANIMATIONS
+   ======================================== */
+.fade-in {
+    animation: fadeIn 0.6s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
