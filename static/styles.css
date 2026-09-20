@@ -43,6 +43,10 @@ body {
     background: linear-gradient(90deg, #4A90D9, #357ABD, #2C6AA0);
 }
 
+.admin-container {
+    max-width: 900px;
+}
+
 /* ========================================
    HEADINGS
    ======================================== */
@@ -63,7 +67,6 @@ h2 {
 }
 
 h3 {
-    font-size: 16px;
     font-weight: 600;
     color: #4A6A8A;
     margin-top: 20px;
@@ -78,6 +81,13 @@ h3 {
     font-size: 15px;
     margin-bottom: 25px;
     line-height: 1.5;
+}
+
+.hint {
+    color: #6b7a8a;
+    font-size: 12px;
+    display: block;
+    margin-top: 4px;
 }
 
 /* ========================================
@@ -210,6 +220,23 @@ input.error, textarea.error, select.error {
     color: white;
 }
 
+.btn-secondary-sm {
+    padding: 10px 20px;
+    font-size: 14px;
+}
+
+.btn-print {
+    background: linear-gradient(135deg, #6b7a8a, #5a6a7a);
+}
+
+.btn-refresh {
+    background: linear-gradient(135deg, #4A90D9, #357ABD);
+}
+
+.btn-logout {
+    background: linear-gradient(135deg, #c0392b, #922b21);
+}
+
 .btn-success {
     background: linear-gradient(135deg, #27ae60, #1e8449);
 }
@@ -227,7 +254,7 @@ input.error, textarea.error, select.error {
 }
 
 /* ========================================
-   BUTTON GROUP
+   BUTTON GROUPS
    ======================================== */
 .button-group {
     display: flex;
@@ -242,9 +269,18 @@ input.error, textarea.error, select.error {
     min-width: 120px;
 }
 
+.button-group-inline {
+    display: flex;
+    gap: 10px;
+}
+
 /* ========================================
    SUCCESS PAGE
    ======================================== */
+.success h1 {
+    color: #27ae60;
+}
+
 .success-icon {
     text-align: center;
     font-size: 64px;
@@ -263,6 +299,7 @@ input.error, textarea.error, select.error {
     padding: 20px 25px;
     margin: 20px 0;
     border-left: 4px solid #4A90D9;
+    text-align: left;
 }
 
 .success-details p {
@@ -332,24 +369,6 @@ input.error, textarea.error, select.error {
     background: #f0f5ff;
 }
 
-.status-badge {
-    display: inline-block;
-    padding: 4px 14px;
-    border-radius: 20px;
-    font-size: 12px;
-    font-weight: 600;
-}
-
-.status-checked-in {
-    background: #e8f5e9;
-    color: #2e7d32;
-}
-
-.status-checked-out {
-    background: #fce4ec;
-    color: #c62828;
-}
-
 .visitor-count {
     text-align: center;
     color: #6b7a8a;
@@ -367,6 +386,16 @@ input.error, textarea.error, select.error {
     font-size: 48px;
     display: block;
     margin-bottom: 10px;
+}
+
+.empty-state p {
+    color: #6b7a8a;
+    margin-top: 6px;
+}
+
+.empty-state .btn-secondary {
+    margin-top: 15px;
+    display: inline-block;
 }
 
 /* ========================================
@@ -425,6 +454,29 @@ input.error, textarea.error, select.error {
     display: flex;
     justify-content: space-between;
     align-items: center;
+}
+
+.header {
+    margin-bottom: 15px;
+}
+
+.admin-link {
+    font-size: 13px;
+    color: #4A90D9;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.footer-note {
+    text-align: center;
+    margin-top: 20px;
+    color: #aab;
+    font-size: 13px;
+}
+
+.footer-divider {
+    border-top: 1px solid #edf2f7;
+    padding-top: 15px;
 }
 
 /* ========================================

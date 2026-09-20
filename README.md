@@ -1,53 +1,62 @@
-# Visitor Check-In System (Prototype)
+# Visitor Check-In System
 
-A simple web-based visitor check-in system built with Flask. Visitors check in through a form, & staff can view all check-ins on an admin dashboard.
+A web-based visitor check-in system built with Flask. Visitors submit a check-in form; staff log in to view all check-ins on an admin dashboard.
 
 ## Features
 
 - **Check-in form** — captures full name, phone number, person to visit & reason for visit
-- **Server-side validation** — required fields, minimum length checks & phone number format validation
-- **Admin dashboard** — table view of all checked-in visitors, most recent first
-- **JSON API endpoint** — `/api/visitors` returns all visitor records as JSON
+- **Server-side validation** — required fields, length & phone-format checks; re-renders the form with entered values kept
+- **"Other" visitor** — pick "Other" in the dropdown and a name field appears
+- **SQLite persistence** — check-ins survive server restarts (stdlib `sqlite3`)
+- **Admin login** — `/admin` & `/api/visitors` are protected by a password login (sessions)
+- **CSRF protection** — all POST forms require a per-session token
+- **Rate limiting** — 6 check-in / login attempts per minute per IP
+- **JSON API endpoint** — `GET /api/visitors` returns all records as JSON (login required)
 - **Print-friendly admin view** — built-in print & refresh buttons
 
 ## Tech Stack
 
 - **Backend:** Python 3 & Flask 2.3.2
 - **Templating:** Jinja2 (via Flask's `render_template`)
-- **Frontend:** HTML5 & CSS3 (no JavaScript framework)
-- **Storage:** In-memory Python list (data resets on server restart)
+- **Frontend:** HTML5 & CSS3 (a few lines of vanilla JS for the "Other" field)
+- **Storage:** SQLite (Python standard library)
+- **Auth:** Session-based login; password verified with `werkzeug.security` (no extra deps)
 
 ## Project Structure
 
 ```
 visitor_checkin_prototype/
-├── app.py                 # Flask app & routes
+├── app.py                  # Flask app, routes, validation, security helpers
 ├── requirements.txt        # Python dependencies
+├── test_app.py             # Unit & route tests (stdlib unittest)
+├── visitors.db             # SQLite database (created on first run)
 ├── static/
 │   └── styles.css          # Page styling
 └── templates/
-    ├── index.html           # Check-in form
-    ├── success.html         # Check-in confirmation page
-    └── admin.html           # Admin dashboard
+    ├── index.html          # Check-in form
+    ├── success.html        # Check-in confirmation page
+    ├── admin.html          # Admin dashboard
+    └── login.html          # Admin login
 ```
 
 ## Routes
 
-| Route | Method | Description |
-|---|---|---|
-| `/` | GET | Displays the check-in form |
-| `/checkin` | POST | Validates & saves a visitor's details |
-| `/admin` | GET | Displays the admin dashboard with all visitors |
-| `/api/visitors` | GET | Returns all visitor records as JSON |
+| Route | Method | Auth | Description |
+|---|---|---|---|
+| `/` | GET | — | Displays the check-in form |
+| `/checkin` | POST | — | Validates & saves a visitor's details (CSRF + rate limited) |
+| `/success/<id>` | GET | — | Confirmation page for a saved visitor |
+| `/admin` | GET | login | Admin dashboard with all visitors, newest first |
+| `/api/visitors` | GET | login | All visitor records as JSON |
+| `/login` | GET/POST | — | Admin login |
+| `/logout` | GET | — | Ends the admin session |
 
 ## Validation Rules
 
-- **Full name** — required, minimum 2 characters
-- **Phone number** — required, must be 10–15 digits (spaces & hyphens are stripped before checking, `+` is allowed)
-- **Person to visit** — required (selected from a dropdown)
-- **Reason for visit** — required, minimum 5 characters
-
-If any rule fails, the form re-renders with the entered values kept & a list of error messages shown.
+- **Full name** — required, 2–100 characters
+- **Phone number** — required, 10–15 digits (spaces, hyphens & dots are stripped; `+` allowed)
+- **Person to visit** — required, chosen from the dropdown, or a name typed when "Other" is selected (2–100 characters)
+- **Reason for visit** — required, 5–1000 characters
 
 ## Getting Started
 
@@ -82,22 +91,46 @@ If any rule fails, the form re-renders with the entered values kept & a list of 
 
 5. Open your browser & go to:
    - Check-in form: `http://localhost:5000/`
-   - Admin dashboard: `http://localhost:5000/admin`
+   - Admin login: `http://localhost:5000/login` (default password: `admin`)
 
-## Known Limitations (Prototype Stage)
+### Configuration (environment variables)
 
-- **No persistent storage** — all visitor data is held in memory & is lost when the server restarts. A database (e.g. SQLite) would be the next step.
-- **No authentication** — the `/admin` route & `/api/visitors` endpoint are publicly accessible with no login protection.
-- **No automated tests** — this build does not include a test suite.
-- **Debug mode enabled** — `app.run(debug=True)` is set for development & should be turned off before any production deployment.
+| Variable | Default | Purpose |
+|---|---|---|
+| `ADMIN_PASSWORD` | `admin` | Admin login password |
+| `SECRET_KEY` | random per run | Session signing key — set a fixed value so logins survive restarts |
+| `VISITOR_DB` | `visitors.db` | Path to the SQLite database file |
+| `FLASK_DEBUG` | `0` | Set to `1` for the debugger (never in production) |
+| `FLASK_HOST` | `127.0.0.1` | Interface to bind (use `0.0.0.0` to expose on the network) |
+| `FLASK_PORT` | `5000` | Port to bind |
+| `RATE_LIMIT_ENABLED` | `1` | Set to `0` to disable rate limiting (e.g. in tests) |
+
+Example:
+```
+$env:ADMIN_PASSWORD = "a-long-password"; $env:SECRET_KEY = "change-me"; python app.py
+```
+
+## Running the Tests
+
+```
+python -m unittest -v
+```
+
+Adds nothing to `requirements.txt` — uses the built-in `unittest` module and Flask's test client.
+
+## Remaining Limitations (Prototype Stage)
+
+- **No TLS/HTTPS** — the app itself is HTTP; put a reverse proxy (nginx/Caddy) in front in production
+- **Single shared admin password** — no per-user accounts, roles, or password reset
+- **In-memory rate limiting** — the per-IP counter resets when the server restarts
+- **Phone numbers are PII** — Data Protection legislation may apply if this leaves the prototype stage
 
 ## Possible Future Improvements
 
-- Replace in-memory storage with SQLite or another database
-- Add admin login/authentication
-- Add a check-out feature & visit duration tracking
-- Add CSV/PDF export of visitor logs
-- Add unit tests for the validation logic & routes
+- Per-user admin accounts & role-based access
+- Check-out feature & visit duration tracking
+- CSV/PDF export of visitor logs
+- Audit log of admin actions
 
 ## Author
 

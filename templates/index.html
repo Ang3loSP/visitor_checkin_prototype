@@ -9,15 +9,15 @@
 <body>
     <div class="container fade-in">
         <!-- Header -->
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <div class="space-between header">
             <h1>📋 Visitor Check-In</h1>
-            <a href="/admin" style="font-size: 13px; color: #4A90D9; text-decoration: none; font-weight: 600;">📊 Admin</a>
+            <a href="/admin" class="admin-link">📊 Admin</a>
         </div>
         <p class="subtitle">Please fill in your details below to check in</p>
 
         <!-- Error Messages -->
         {% if errors %}
-        <div class="error-messages">
+        <div class="error-messages" role="alert">
             <ul>
                 {% for error in errors %}
                 <li>{{ error }}</li>
@@ -28,13 +28,16 @@
 
         <!-- Form -->
         <form method="POST" action="/checkin" autocomplete="off">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
             <!-- Full Name -->
             <div class="form-group">
                 <label for="full_name">Full Name <span class="required">*</span></label>
-                <input 
-                    type="text" 
-                    id="full_name" 
-                    name="full_name" 
+                <input
+                    type="text"
+                    id="full_name"
+                    name="full_name"
+                    maxlength="100"
                     placeholder="e.g., John Doe"
                     value="{{ form_data.full_name if form_data else '' }}"
                     required
@@ -44,17 +47,16 @@
             <!-- Phone Number -->
             <div class="form-group">
                 <label for="phone_number">Phone Number <span class="required">*</span></label>
-                <input 
-                    type="tel" 
-                    id="phone_number" 
-                    name="phone_number" 
+                <input
+                    type="tel"
+                    id="phone_number"
+                    name="phone_number"
+                    inputmode="tel"
                     placeholder="e.g., +27 82 123 4567"
                     value="{{ form_data.phone_number if form_data else '' }}"
                     required
                 >
-                <small style="color: #6b7a8a; font-size: 12px; display: block; margin-top: 4px;">
-                    Enter 10-15 digits (with or without country code)
-                </small>
+                <small class="hint">Enter 10-15 digits (with or without country code)</small>
             </div>
 
             <!-- Person to Visit -->
@@ -64,30 +66,37 @@
                     <option value="" disabled {% if not form_data or not form_data.person_to_visit %}selected{% endif %}>
                         — Select a person —
                     </option>
-                    <option value="John Smith" {% if form_data and form_data.person_to_visit == 'John Smith' %}selected{% endif %}>
-                        John Smith
+                    {% for person in staff %}
+                    <option value="{{ person }}" {% if form_data and form_data.person_to_visit == person %}selected{% endif %}>
+                        {{ person }}
                     </option>
-                    <option value="Sarah Johnson" {% if form_data and form_data.person_to_visit == 'Sarah Johnson' %}selected{% endif %}>
-                        Sarah Johnson
-                    </option>
-                    <option value="Mike Brown" {% if form_data and form_data.person_to_visit == 'Mike Brown' %}selected{% endif %}>
-                        Mike Brown
-                    </option>
-                    <option value="Emma Wilson" {% if form_data and form_data.person_to_visit == 'Emma Wilson' %}selected{% endif %}>
-                        Emma Wilson
-                    </option>
+                    {% endfor %}
                     <option value="Other" {% if form_data and form_data.person_to_visit == 'Other' %}selected{% endif %}>
                         Other (please specify)
                     </option>
                 </select>
             </div>
 
+            <!-- Other Person Name (shown when "Other" is selected) -->
+            <div class="form-group" id="other_person_group" hidden>
+                <label for="other_person">Who are you visiting? <span class="required">*</span></label>
+                <input
+                    type="text"
+                    id="other_person"
+                    name="other_person"
+                    maxlength="100"
+                    placeholder="Person's name"
+                    value="{{ form_data.other_person if form_data else '' }}"
+                >
+            </div>
+
             <!-- Reason for Visit -->
             <div class="form-group">
                 <label for="reason_for_visit">Reason for Visit <span class="required">*</span></label>
-                <textarea 
-                    id="reason_for_visit" 
-                    name="reason_for_visit" 
+                <textarea
+                    id="reason_for_visit"
+                    name="reason_for_visit"
+                    maxlength="1000"
                     placeholder="Briefly describe the purpose of your visit..."
                     required
                 >{{ form_data.reason_for_visit if form_data else '' }}</textarea>
@@ -98,9 +107,20 @@
         </form>
 
         <!-- Footer -->
-        <p style="text-align: center; margin-top: 20px; color: #aab; font-size: 13px;">
-            Secure • Fast • Digital
-        </p>
+        <p class="footer-note">Simple • Fast • Digital</p>
     </div>
+
+    <script>
+        var personSelect = document.getElementById('person_to_visit');
+        var otherGroup = document.getElementById('other_person_group');
+        var otherInput = document.getElementById('other_person');
+        function toggleOtherField() {
+            var isOther = personSelect.value === 'Other';
+            otherGroup.hidden = !isOther;
+            if (isOther) { otherInput.focus(); }
+        }
+        personSelect.addEventListener('change', toggleOtherField);
+        toggleOtherField();
+    </script>
 </body>
 </html>
