@@ -5,10 +5,11 @@ A web-based visitor check-in system built with Flask. Visitors submit a check-in
 ## Features
 
 - **Check-in form** — captures full name, phone number, person to visit & reason for visit
-- **Server-side validation** — required fields, length & phone-format checks; re-renders the form with entered values kept
+- **Server-side validation** — required fields, length & phone-format checks; re-renders the form with entered values kept; each field shows its own inline error
 - **"Other" visitor** — pick "Other" in the dropdown and a name field appears
 - **SQLite persistence** — check-ins survive server restarts (stdlib `sqlite3`)
-- **Admin login** — `/admin` & `/api/visitors` are protected by a password login (sessions)
+- **Admin login** — `/admin` & `/api/visitors` are protected by a password login (sessions expire after 8 hours)
+- **PII-aware admin view** — phone numbers are masked in the admin table; click to reveal
 - **CSRF protection** — all POST forms require a per-session token
 - **Rate limiting** — 6 check-in / login attempts per minute per IP
 - **JSON API endpoint** — `GET /api/visitors` returns all records as JSON (login required)
@@ -16,9 +17,9 @@ A web-based visitor check-in system built with Flask. Visitors submit a check-in
 
 ## Tech Stack
 
-- **Backend:** Python 3 & Flask 2.3.2
+- **Backend:** Python 3 & Flask 3.1
 - **Templating:** Jinja2 (via Flask's `render_template`)
-- **Frontend:** HTML5 & CSS3 (a few lines of vanilla JS for the "Other" field)
+- **Frontend:** HTML5 & CSS3 (a few lines of vanilla JS for the "Other" field, the submit guard & the masked phone reveal)
 - **Storage:** SQLite (Python standard library)
 - **Auth:** Session-based login; password verified with `werkzeug.security` (no extra deps)
 
@@ -88,10 +89,22 @@ visitor_checkin_prototype/
    ```
    python app.py
    ```
+   In VS Code's terminal, activate the venv (or pick the interpreter via **Python: Select Interpreter**) — then `python app.py` uses the venv's Python.
 
 5. Open your browser & go to:
    - Check-in form: `http://localhost:5000/`
    - Admin login: `http://localhost:5000/login` (default password: `admin`)
+
+### Cleaning the database
+
+To wipe all check-ins (e.g. after manual testing), stop the app and delete the database file — it is recreated empty on the next run:
+
+```
+Remove-Item visitors.db     # PowerShell
+rm visitors.db              # macOS/Linux
+```
+
+The automated tests never touch `visitors.db` — they use a temporary database deleted on teardown.
 
 ### Configuration (environment variables)
 
@@ -130,6 +143,7 @@ Adds nothing to `requirements.txt` — uses the built-in `unittest` module and F
 - Per-user admin accounts & role-based access
 - Check-out feature & visit duration tracking
 - CSV/PDF export of visitor logs
+- Search/filter on the admin dashboard (name, phone)
 - Audit log of admin actions
 
 ## Author

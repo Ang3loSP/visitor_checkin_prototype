@@ -44,7 +44,7 @@
                     <tr>
                         <td><strong>{{ visitor.id }}</strong></td>
                         <td>{{ visitor.full_name }}</td>
-                        <td>{{ visitor.phone_number }}</td>
+                        <td><span class="phone-mask" data-phone="{{ visitor.phone_number }}" title="Click to reveal">{{ visitor.phone_number|mask_phone }}</span></td>
                         <td>{{ visitor.person_to_visit }}</td>
                         <td>{{ visitor.reason_for_visit[:30] }}{% if visitor.reason_for_visit|length > 30 %}...{% endif %}</td>
                         <td>{{ visitor.check_in_time }}</td>
@@ -72,5 +72,13 @@
         <!-- Footer -->
         <p class="footer-note footer-divider">Smart Digital Visitor Check-In System v1.0</p>
     </div>
+
+    <script>
+        document.querySelectorAll('.phone-mask').forEach(function(span) {
+            span.addEventListener('click', function() {
+                span.textContent = span.dataset.phone;
+            });
+        });
+    </script>
 </body>
 </html>

@@ -10,7 +10,7 @@ import secrets
 import sqlite3
 import time
 from collections import defaultdict
-from datetime import datetime
+from datetime import datetime, timedelta
 from functools import wraps
 from pathlib import Path
 
@@ -24,6 +24,7 @@ app.config.update(
     ADMIN_PASSWORD=os.environ.get('ADMIN_PASSWORD', 'admin'),
     DATABASE=os.environ.get('VISITOR_DB', str(Path(app.root_path) / 'visitors.db')),
     RATE_LIMIT_ENABLED=os.environ.get('RATE_LIMIT_ENABLED', '1') == '1',
+    PERMANENT_SESSION_LIFETIME=timedelta(hours=8),
 )
 ADMIN_HASH = generate_password_hash(app.config['ADMIN_PASSWORD'])
 
@@ -71,8 +72,8 @@ def query(sql, args=()):
 # --- Validation (pure, unit-testable) ---------------------------------------
 
 def validate_checkin(form):
-    """Return (errors, cleaned). No DB / request access."""
-    errors = []
+    """Return (errors, cleaned) where errors maps field name -> message."""
+    errors = {}
     full_name = form.get('full_name', '').strip()
     phone_number = form.get('phone_number', '').strip()
     person_to_visit = form.get('person_to_visit', '').strip()
@@ -80,31 +81,31 @@ def validate_checkin(form):
     reason_for_visit = form.get('reason_for_visit', '').strip()
 
     if not full_name:
-        errors.append('Full name is required')
+        errors['full_name'] = 'Full name is required'
     elif not 2 <= len(full_name) <= 100:
-        errors.append('Full name must be between 2 and 100 characters')
+        errors['full_name'] = 'Full name must be between 2 and 100 characters'
 
     if not phone_number:
-        errors.append('Phone number is required')
+        errors['phone_number'] = 'Phone number is required'
     else:
         phone_number = phone_number.replace(' ', '').replace('-', '').replace('.', '')
         if not re.match(r'^\+?[0-9]{10,15}$', phone_number):
-            errors.append('Please enter a valid phone number (10-15 digits)')
+            errors['phone_number'] = 'Please enter a valid phone number (10-15 digits)'
 
     if not person_to_visit:
-        errors.append('Person to visit is required')
+        errors['person_to_visit'] = 'Person to visit is required'
     elif person_to_visit == 'Other':
         if not other_person:
-            errors.append('Please specify the person you are visiting')
+            errors['person_to_visit'] = 'Please specify the person you are visiting'
         elif not 2 <= len(other_person) <= 100:
-            errors.append('Person to visit must be between 2 and 100 characters')
+            errors['person_to_visit'] = 'Person to visit must be between 2 and 100 characters'
         else:
             person_to_visit = other_person
 
     if not reason_for_visit:
-        errors.append('Reason for visit is required')
+        errors['reason_for_visit'] = 'Reason for visit is required'
     elif not 5 <= len(reason_for_visit) <= 1000:
-        errors.append('Please provide a reason between 5 and 1000 characters')
+        errors['reason_for_visit'] = 'Please provide a reason between 5 and 1000 characters'
 
     return errors, {
         'full_name': full_name,
@@ -155,6 +156,11 @@ def rate_limit(limit=6, window=60):
             return fn(*args, **kwargs)
         return wrapper
     return decorator
+
+
+@app.template_filter('mask_phone')
+def mask_phone(number):
+    return number[:3] + '****' + number[-2:] if len(number) > 7 else number
 
 
 # --- Routes -----------------------------------------------------------------
@@ -215,6 +221,7 @@ def login():
         if not validate_csrf(request.form):
             abort(400)
         if check_password_hash(ADMIN_HASH, request.form.get('password', '')):
+            session.permanent = True
             session['logged_in'] = True
             next_url = request.args.get('next') or url_for('admin')
             if not next_url.startswith('/'):

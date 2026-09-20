@@ -31,33 +31,38 @@ def _valid_data(**overrides):
 class ValidationTests(unittest.TestCase):
     def test_valid_submission(self):
         errors, cleaned = validate_checkin(_valid_data())
-        self.assertEqual(errors, [])
+        self.assertEqual(errors, {})
         self.assertEqual(cleaned['phone_number'], '0821234567')
 
     def test_missing_required_fields(self):
         errors, _ = validate_checkin({})
-        self.assertIn('Full name is required', errors)
-        self.assertIn('Phone number is required', errors)
-        self.assertIn('Person to visit is required', errors)
-        self.assertIn('Reason for visit is required', errors)
+        self.assertEqual(
+            errors,
+            {
+                'full_name': 'Full name is required',
+                'phone_number': 'Phone number is required',
+                'person_to_visit': 'Person to visit is required',
+                'reason_for_visit': 'Reason for visit is required',
+            },
+        )
 
     def test_minimum_lengths(self):
         errors, _ = validate_checkin(_valid_data(full_name='A', reason_for_visit='abc'))
-        self.assertIn('Full name must be between 2 and 100 characters', errors)
-        self.assertIn('Please provide a reason between 5 and 1000 characters', errors)
+        self.assertEqual(errors['full_name'], 'Full name must be between 2 and 100 characters')
+        self.assertEqual(errors['reason_for_visit'], 'Please provide a reason between 5 and 1000 characters')
 
     def test_invalid_phone(self):
         errors, _ = validate_checkin(_valid_data(phone_number='12345'))
-        self.assertIn('Please enter a valid phone number (10-15 digits)', errors)
+        self.assertEqual(errors['phone_number'], 'Please enter a valid phone number (10-15 digits)')
 
     def test_other_person_requires_name(self):
         errors, _ = validate_checkin(_valid_data(person_to_visit='Other'))
-        self.assertIn('Please specify the person you are visiting', errors)
+        self.assertEqual(errors['person_to_visit'], 'Please specify the person you are visiting')
 
     def test_other_person_is_used(self):
         errors, cleaned = validate_checkin(
             _valid_data(person_to_visit='Other', other_person='Dr. Reyes'))
-        self.assertEqual(errors, [])
+        self.assertEqual(errors, {})
         self.assertEqual(cleaned['person_to_visit'], 'Dr. Reyes')
 
 
