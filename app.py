@@ -243,5 +243,5 @@ if __name__ == '__main__':
     app.run(
         debug=os.environ.get('FLASK_DEBUG', '0') == '1',
         host=os.environ.get('FLASK_HOST', '127.0.0.1'),
-        port=int(os.environ.get('FLASK_PORT', '5000')),
+        port=int(os.environ.get('FLASK_PORT') or os.environ.get('PORT') or '5000'),
     )
