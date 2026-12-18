@@ -7,29 +7,63 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
 </head>
 <body>
-    <div class="container fade-in text-center success">
-        <!-- Success Icon -->
-        <div class="success-icon">✅</div>
-        <h1>Check-In Successful!</h1>
-        <p class="subtitle">Welcome, {{ visitor.full_name }}. You have been checked in.</p>
+    <div class="container">
+        <div class="page flex flex-col gap-24 max-w-560 mx-auto">
+            <div class="neu-card card-pad-0">
+                <div class="p-32 text-center mb-8">
+                    <!-- Checkmark in recessed well -->
+                    <div class="neu-well h-20 mx-auto mb-8 flex items-center justify-center">
+                        <svg class="w-24 h-24 block" viewBox="0 0 52 52">
+                            <circle cx="26" cy="26" r="24" fill="rgba(5,150,105,0.12)" stroke="#059669" stroke-width="2.5" />
+                            <path fill="none" stroke="#059669" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" d="M16 27l7 7 13-14" />
+                        </svg>
+                    </div>
+                    <h2>You&rsquo;re checked in!</h2>
+                    <p class="subtitle">Please take a seat in the lobby. Your host has been notified.</p>
 
-        <!-- Visitor Details -->
-        <div class="success-details">
-            <p><strong>Name:</strong> <span>{{ visitor.full_name }}</span></p>
-            <p><strong>Phone:</strong> <span>{{ visitor.phone_number }}</span></p>
-            <p><strong>Visiting:</strong> <span>{{ visitor.person_to_visit }}</span></p>
-            <p><strong>Reason:</strong> <span>{{ visitor.reason_for_visit }}</span></p>
-            <p><strong>Check-In Time:</strong> <span>{{ visitor.check_in_time }}</span></p>
-            <p><strong>Visitor ID:</strong> <span>#{{ visitor.id }}</span></p>
+                    <!-- ID badge -->
+                    <div class="badge badge-success mx-auto mb-20 inline-flex">
+                        <span>Check-In ID</span>
+                        <span class="font-mono">#{{ visitor.id }}</span>
+                    </div>
+                </div>
+
+                <!-- Summary well -->
+                <div class="neu-well p-24 my-8">
+                    <div class="grid flex flex-col gap-16">
+                        <div>
+                            <h3>Visitor</h3>
+                            <p class="text-primary font-semibold">{{ visitor.full_name }}</p>
+                        </div>
+                        <div>
+                            <h3>Phone</h3>
+                            <p class="text-secondary font-mono">{{ visitor.phone_number|mask_phone }}</p>
+                        </div>
+                        <div>
+                            <h3>Person to visit</h3>
+                            <p class="text-primary font-semibold">{{ visitor.person_to_visit }}</p>
+                        </div>
+                        <div>
+                            <h3>Check-in time</h3>
+                            <p class="text-secondary">{{ visitor.check_in_time }}</p>
+                        </div>
+                    </div>
+
+                    <hr class="neu-divider my-8">
+
+                    <div>
+                        <h3>Reason for visit</h3>
+                        <p class="text-secondary">{{ visitor.reason_for_visit }}</p>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="p-32 button-group flex-col sm:flex-row gap-12">
+                    <a href="/" class="btn neu-btn-primary w-full sm:w-auto">Check In Another Visitor</a>
+                    <a href="/admin" class="btn-secondary w-full sm:w-auto">View Admin Dashboard</a>
+                </div>
+            </div>
         </div>
-
-        <!-- Action Buttons -->
-        <div class="button-group">
-            <a href="/" class="btn-secondary">🔄 New Check-In</a>
-            <a href="/admin" class="btn-secondary btn-admin">📊 View Dashboard</a>
-        </div>
-
-        <p class="footer-note">Thank you for using our digital check-in system.</p>
     </div>
 </body>
 </html>

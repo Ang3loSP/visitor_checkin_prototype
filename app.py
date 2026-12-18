@@ -20,11 +20,22 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 app = Flask(__name__)
 app.secret_key = os.environ.get('SECRET_KEY') or secrets.token_hex(32)
+if not os.environ.get('SECRET_KEY'):
+    import warnings
+    warnings.warn(
+        'SECRET_KEY not set — sessions will not survive restarts. '
+        'Set SECRET_KEY for production.',
+        RuntimeWarning,
+        stacklevel=1,
+    )
 app.config.update(
     ADMIN_PASSWORD=os.environ.get('ADMIN_PASSWORD', 'admin'),
     DATABASE=os.environ.get('VISITOR_DB', str(Path(app.root_path) / 'visitors.db')),
     RATE_LIMIT_ENABLED=os.environ.get('RATE_LIMIT_ENABLED', '1') == '1',
     PERMANENT_SESSION_LIFETIME=timedelta(hours=8),
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE='Lax',
+    SESSION_COOKIE_SECURE=False,  # Set to True behind HTTPS
 )
 ADMIN_HASH = generate_password_hash(app.config['ADMIN_PASSWORD'])
 
@@ -65,6 +76,9 @@ def query(sql, args=()):
             return cur.fetchall()
         conn.commit()
         return cur.lastrowid
+    except sqlite3.Error as exc:
+        conn.rollback()
+        raise RuntimeError(f'Database error: {exc}') from exc
     finally:
         conn.close()
 
@@ -148,7 +162,9 @@ def rate_limit(limit=6, window=60):
         def wrapper(*args, **kwargs):
             if app.config['RATE_LIMIT_ENABLED']:
                 now = time.time()
-                ip = request.remote_addr
+                ip = request.headers.get('X-Forwarded-For', request.remote_addr)
+                if ',' in ip:
+                    ip = ip.split(',')[0].strip()
                 _hitlog[ip] = [t for t in _hitlog[ip] if now - t < window]
                 if len(_hitlog[ip]) >= limit:
                     abort(429)
@@ -158,9 +174,20 @@ def rate_limit(limit=6, window=60):
     return decorator
 
 
+@app.after_request
+def security_headers(response):
+    response.headers['X-Content-Type-Options'] = 'nosniff'
+    response.headers['X-Frame-Options'] = 'DENY'
+    response.headers['Referrer-Policy'] = 'no-referrer'
+    return response
+
+
 @app.template_filter('mask_phone')
 def mask_phone(number):
-    return number[:3] + '****' + number[-2:] if len(number) > 7 else number
+    digits = ''.join(c for c in str(number) if c.isdigit())
+    if len(digits) < 4:
+        return number
+    return '***-***-' + digits[-4:]
 
 
 # --- Routes -----------------------------------------------------------------

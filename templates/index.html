@@ -3,149 +3,192 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Visitor Check-In System</title>
+    <title>Visitor Check-In</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
 </head>
 <body>
-    <div class="container fade-in">
-        <!-- Header -->
-        <div class="space-between header">
-            <h1>📋 Visitor Check-In</h1>
-            <a href="/admin" class="admin-link">📊 Admin</a>
-        </div>
-        <p class="subtitle">Please fill in your details below to check in</p>
-
-        <!-- Error Messages -->
-        {% if errors %}
-        <div class="error-messages" role="alert">
-            <ul>
-                {% for field, error in errors.items() %}
-                <li>{{ error }}</li>
-                {% endfor %}
-            </ul>
-        </div>
-        {% endif %}
-
-        <!-- Form -->
-        <form method="POST" action="/checkin">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-
-            <!-- Full Name -->
-            <div class="form-group">
-                <label for="full_name">Full Name <span class="required">*</span></label>
-                <input
-                    type="text"
-                    id="full_name"
-                    name="full_name"
-                    maxlength="100"
-                    placeholder="e.g., John Doe"
-                    value="{{ form_data.full_name if form_data else '' }}"
-                    {% if errors and errors.full_name %}aria-describedby="full_name_error"{% endif %}
-                    required
-                >
-                {% if errors and errors.full_name %}
-                <small class="field-error" id="full_name_error">{{ errors.full_name }}</small>
-                {% endif %}
-            </div>
-
-            <!-- Phone Number -->
-            <div class="form-group">
-                <label for="phone_number">Phone Number <span class="required">*</span></label>
-                <input
-                    type="tel"
-                    id="phone_number"
-                    name="phone_number"
-                    inputmode="tel"
-                    placeholder="e.g., +27 82 123 4567"
-                    value="{{ form_data.phone_number if form_data else '' }}"
-                    {% if errors and errors.phone_number %}aria-describedby="phone_number_error"{% endif %}
-                    required
-                >
-                <small class="hint">Enter 10-15 digits (with or without country code)</small>
-                {% if errors and errors.phone_number %}
-                <small class="field-error" id="phone_number_error">{{ errors.phone_number }}</small>
-                {% endif %}
-            </div>
-
-            <!-- Person to Visit -->
-            <div class="form-group">
-                <label for="person_to_visit">Person to Visit <span class="required">*</span></label>
-                <select id="person_to_visit" name="person_to_visit" {% if errors and errors.person_to_visit %}aria-describedby="person_error"{% endif %} required>
-                    <option value="" disabled {% if not form_data or not form_data.person_to_visit %}selected{% endif %}>
-                        — Select a person —
-                    </option>
-                    {% for person in staff %}
-                    <option value="{{ person }}" {% if form_data and form_data.person_to_visit == person %}selected{% endif %}>
-                        {{ person }}
-                    </option>
+    <div class="container">
+        <div class="page flex flex-col gap-24">
+            {% if errors %}
+            <div class="error-messages w-full" role="alert">
+                <ul>
+                    {% for field, error in errors.items() %}
+                    <li>{{ error }}</li>
                     {% endfor %}
-                    <option value="Other" {% if form_data and form_data.person_to_visit == 'Other' %}selected{% endif %}>
-                        Other (please specify)
-                    </option>
-                </select>
-                {% if errors and errors.person_to_visit %}
-                <small class="field-error" id="person_error">{{ errors.person_to_visit }}</small>
-                {% endif %}
+                </ul>
+            </div>
+            {% endif %}
+
+            <!-- Kiosk header -->
+            <div class="text-center mb-8">
+                <div class="badge badge-success mx-auto mb-8 inline-flex">
+                    <span class="pulse-dot"></span>
+                    Front Desk &middot; Open for Check-In
+                </div>
+                <h1>Welcome, please check in</h1>
+                <p class="subtitle">Fill out your details below so we can notify your host of your arrival.</p>
             </div>
 
-            <!-- Other Person Name (shown when "Other" is selected) -->
-            <div class="form-group" id="other_person_group" hidden>
-                <label for="other_person">Who are you visiting? <span class="required">*</span></label>
-                <input
-                    type="text"
-                    id="other_person"
-                    name="other_person"
-                    maxlength="100"
-                    placeholder="Person's name"
-                    value="{{ form_data.other_person if form_data else '' }}"
-                >
-                {% if errors and errors.person_to_visit %}
-                <small class="field-error">{{ errors.person_to_visit }}</small>
-                {% endif %}
+            <!-- Check-in form card -->
+            <div class="neu-card card-pad max-w-520">
+                <form method="POST" action="/checkin" id="checkinForm" class="flex flex-col gap-16">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+                    <!-- Full name -->
+                    <div class="form-group {% if errors and errors.full_name %}has-error{% endif %}">
+                        <label for="full_name">Full name <span class="required">*</span></label>
+                        <input
+                            type="text"
+                            id="full_name"
+                            name="full_name"
+                            placeholder="e.g. Thabo Mokoena"
+                            autocomplete="name"
+                            maxlength="100"
+                            value="{{ form_data.full_name if form_data else '' }}"
+                            class="{% if errors and errors.full_name %}input-error{% else %}neu-inset{% endif %}"
+                            {% if errors and errors.full_name %}aria-describedby="err-full_name"{% endif %}
+                            required
+                        >
+                        {% if errors and errors.full_name %}
+                        <p class="field-error" id="err-full_name">{{ errors.full_name }}</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Phone number -->
+                    <div class="form-group {% if errors and errors.phone_number %}has-error{% endif %}">
+                        <div class="flex justify-between items-baseline gap-4 mb-4">
+                            <label for="phone_number">Phone number <span class="required">*</span></label>
+                            <span class="text-muted text-xs">10&ndash;15 digits (+ allowed)</span>
+                        </div>
+                        <input
+                            type="tel"
+                            id="phone_number"
+                            name="phone_number"
+                            placeholder="e.g. +27 82 555 0194"
+                            autocomplete="tel"
+                            value="{{ form_data.phone_number if form_data else '' }}"
+                            class="{% if errors and errors.phone_number %}input-error{% else %}neu-inset{% endif %}"
+                            {% if errors and errors.phone_number %}aria-describedby="err-phone_number"{% endif %}
+                            required
+                        >
+                        {% if errors and errors.phone_number %}
+                        <p class="field-error" id="err-phone_number">{{ errors.phone_number }}</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Person to visit -->
+                    <div class="form-group {% if errors and errors.person_to_visit %}has-error{% endif %}">
+                        <label for="person_to_visit">Person to visit <span class="required">*</span></label>
+                        <select
+                            id="person_to_visit"
+                            name="person_to_visit"
+                            class="{% if errors and errors.person_to_visit %}input-error{% else %}neu-inset{% endif %}"
+                            {% if errors and errors.person_to_visit %}aria-describedby="err-person_to_visit"{% endif %}
+                            required
+                        >
+                            <option value="" {% if not form_data or not form_data.person_to_visit %}selected{% endif %} disabled>Select a host&hellip;</option>
+                            {% for person in staff %}
+                            <option value="{{ person }}" {% if form_data and form_data.person_to_visit == person %}selected{% endif %}>{{ person }}</option>
+                            {% endfor %}
+                            <option value="Other" {% if form_data and form_data.person_to_visit == 'Other' %}selected{% endif %}>Other (specify name)</option>
+                        </select>
+                        {% if errors and errors.person_to_visit %}
+                        <p class="field-error" id="err-person_to_visit">{{ errors.person_to_visit }}</p>
+                        {% endif %}
+
+                        <!-- Conditional "Other" host input -->
+                        <div id="other_host_group" class="other-host{% if form_data and form_data.person_to_visit == 'Other' %} open{% endif %}">
+                            <label for="other_person" class="mt-8">Who are you visiting? <span class="required">*</span></label>
+                            <input
+                                type="text"
+                                id="other_person"
+                                name="other_person"
+                                placeholder="Enter full name of the person you're visiting"
+                                maxlength="100"
+                                value="{{ form_data.other_person if form_data else '' }}"
+                                class="neu-inset"
+                                required
+                            >
+                        </div>
+                    </div>
+
+                    <!-- Reason for visit -->
+                    <div class="form-group {% if errors and errors.reason_for_visit %}has-error{% endif %}">
+                        <div class="flex justify-between items-baseline gap-4 mb-4">
+                            <label for="reason_for_visit">Reason for visit <span class="required">*</span></label>
+                            <span id="reasonCounter" class="text-muted text-xs">0 / 1000</span>
+                        </div>
+                        <textarea
+                            id="reason_for_visit"
+                            name="reason_for_visit"
+                            rows="3"
+                            maxlength="1000"
+                            placeholder="Briefly describe the purpose of your visit&hellip;"
+                            class="{% if errors and errors.reason_for_visit %}input-error{% else %}neu-inset{% endif %}"
+                            {% if errors and errors.reason_for_visit %}aria-describedby="err-reason_for_visit"{% endif %}
+                            required>{{ form_data.reason_for_visit if form_data else '' }}</textarea>
+                        {% if errors and errors.reason_for_visit %}
+                        <p class="field-error" id="err-reason_for_visit">{{ errors.reason_for_visit }}</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Submit -->
+                    <div class="pt-4">
+                        <button
+                            type="submit"
+                            id="submitBtn"
+                            class="btn neu-btn-primary w-full"
+                        >
+                            <span id="submitText">Complete Check-In</span>
+                            <span id="submitSpinner" class="spinner js-hidden"></span>
+                        </button>
+                    </div>
+
+                    <hr class="neu-divider my-8">
+
+                    <!-- Footer -->
+                    <div class="footer-note flex justify-between items-center text-muted text-sm">
+                        <span>Rate limit: 6 attempts / min per IP</span>
+                        <a href="/login" class="btn-secondary">Staff Admin Login</a>
+                    </div>
+                </form>
             </div>
-
-            <!-- Reason for Visit -->
-            <div class="form-group">
-                <label for="reason_for_visit">Reason for Visit <span class="required">*</span></label>
-                <textarea
-                    id="reason_for_visit"
-                    name="reason_for_visit"
-                    maxlength="1000"
-                    placeholder="Briefly describe the purpose of your visit..."
-                    {% if errors and errors.reason_for_visit %}aria-describedby="reason_error"{% endif %}
-                    required
-                >{{ form_data.reason_for_visit if form_data else '' }}</textarea>
-                {% if errors and errors.reason_for_visit %}
-                <small class="field-error" id="reason_error">{{ errors.reason_for_visit }}</small>
-                {% endif %}
-            </div>
-
-            <!-- Submit Button -->
-            <button type="submit" class="btn">✅ Check In</button>
-        </form>
-
-        <!-- Footer -->
-        <p class="footer-note">Simple • Fast • Digital</p>
+        </div>
     </div>
 
     <script>
-        var personSelect = document.getElementById('person_to_visit');
-        var otherGroup = document.getElementById('other_person_group');
-        var otherInput = document.getElementById('other_person');
-        function toggleOtherField() {
-            var isOther = personSelect.value === 'Other';
-            otherGroup.hidden = !isOther;
-            if (isOther) { otherInput.focus(); }
-        }
-        personSelect.addEventListener('change', toggleOtherField);
-        toggleOtherField();
+        (function () {
+            var personSelect = document.getElementById('person_to_visit');
+            var otherGroup = document.getElementById('other_host_group');
+            var otherInput = document.getElementById('other_person');
+            var reasonInput = document.getElementById('reason_for_visit');
+            var reasonCounter = document.getElementById('reasonCounter');
+            var submitBtn = document.getElementById('submitBtn');
+            var submitText = document.getElementById('submitText');
+            var submitSpinner = document.getElementById('submitSpinner');
 
-        var form = document.querySelector('form');
-        form.addEventListener('submit', function() {
-            var btn = form.querySelector('button[type="submit"]');
-            btn.disabled = true;
-            btn.textContent = 'Checking in...';
-        });
+            function toggleOther() {
+                var isOther = personSelect.value === 'Other';
+                otherGroup.classList.toggle('open', isOther);
+                if (isOther) {
+                    setTimeout(function () { otherInput.focus(); }, 180);
+                }
+            }
+            personSelect.addEventListener('change', toggleOther);
+            toggleOther();
+
+            reasonInput.addEventListener('input', function () {
+                var len = reasonInput.value.length;
+                reasonCounter.textContent = len + ' / 1000';
+            });
+
+            var form = document.getElementById('checkinForm');
+            form.addEventListener('submit', function () {
+                submitBtn.disabled = true;
+                submitText.textContent = 'Checking in…';
+                submitSpinner.classList.remove('js-hidden');
+            });
+        })();
     </script>
 </body>
 </html>

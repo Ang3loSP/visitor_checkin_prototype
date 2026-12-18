@@ -3,34 +3,55 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Login</title>
+    <title>Admin Access</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
 </head>
 <body>
-    <div class="container fade-in">
-        <h1>🔐 Admin Login</h1>
-        <p class="subtitle">Restricted area — authorized staff only</p>
-
-        {% if error %}
-        <div class="error-messages" role="alert">
-            <ul>
-                <li>{{ error }}</li>
-            </ul>
-        </div>
-        {% endif %}
-
-        <form method="POST" action="/login" autocomplete="off">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-
-            <div class="form-group">
-                <label for="password">Password</label>
-                <input type="password" id="password" name="password" required autofocus>
+    <div class="container">
+        <div class="page max-w-440 w-full">
+            <div class="text-center mb-28">
+                <div class="neu-btn lock-badge mx-auto mb-8">
+                    <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                    </svg>
+                </div>
+                <h2>Admin Access</h2>
+                <p class="subtitle">Sign in to access the visitor log and <code class="code-inline">/api/visitors</code>.</p>
             </div>
 
-            <button type="submit" class="btn">🔓 Login</button>
-        </form>
+            <div class="neu-card card-pad">
+                {% if error %}
+                <div class="error-messages mb-20" role="alert">
+                    <ul>
+                        <li>{{ error }}</li>
+                    </ul>
+                </div>
+                {% endif %}
 
-        <p class="footer-note"><a href="/" class="admin-link">← Back to Check-In</a></p>
+                <form method="POST" action="/login" autocomplete="off">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+                    <div class="form-group">
+                        <label for="password">Admin password</label>
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Enter admin password"
+                            class="neu-inset"
+                            required
+                            autofocus
+                        >
+                    </div>
+
+                    <button type="submit" class="btn neu-btn-primary mt-8">Sign in to Dashboard</button>
+                </form>
+
+                <p class="mt-20 text-center text-xs text-muted">
+                    <a href="/" class="btn-secondary btn-sm">← Back to Visitor Check-In</a>
+                </p>
+            </div>
+        </div>
     </div>
 </body>
 </html>

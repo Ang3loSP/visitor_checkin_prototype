@@ -121,7 +121,7 @@ class RouteTests(unittest.TestCase):
         page = self.client.get(r.headers['Location'])
         self.assertEqual(page.status_code, 200)
         self.assertIn(b'Jane Doe', page.data)
-        self.assertIn(b'0821234567', page.data)
+        self.assertIn(b'***-***-4567', page.data)
 
     def test_invalid_checkin_shows_errors_and_saves_nothing(self):
         r = self.post_checkin(reason_for_visit='')
